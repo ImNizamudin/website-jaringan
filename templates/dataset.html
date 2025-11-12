@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Upload Dataset - DetectNet</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+    <style>
+      /* Animasi Fade In */
+      @keyframes fadeInUp {
+        0% {
+          transform: translateY(30px);
+        }
+        to {
+          transform: translateY(0);
+        }
+      }
+
+      body {
+        margin: 0;
+        font-family: "Segoe UI", sans-serif;
+        background-color: #0d0d1f;
+        color: #ffffff;
+        overflow-y: scroll;
+        animation: fadeInUp 0.8s ease-in-out;
+      }
+
+      .navbar {
+        background-color: #0d0d1f;
+        display: flex;
+        justify-content: space-between;
+        padding: 1rem 2rem;
+        align-items: center;
+        border-bottom: 2px solid #00bfff;
+        flex-wrap: wrap;
+      }
+
+      .navbar .logo {
+        font-size: 1.7rem;
+        font-weight: bold;
+        color: #00bfff;
+      }
+
+      .navbar nav {
+        display: flex;
+        gap: 20px;
+        flex-wrap: wrap;
+      }
+
+      .navbar nav a {
+        text-decoration: none;
+        color: white;
+        font-weight: 500;
+        transition: color 0.3s;
+      }
+
+      .navbar nav a:hover {
+        color: #ffc107;
+      }
+
+      .container {
+        text-align: center;
+        padding: 4rem 2rem;
+      }
+
+      h1 {
+        font-size: 2.2rem;
+        margin-bottom: 1.5rem;
+      }
+
+      form {
+        margin-bottom: 2rem;
+      }
+
+      input[type="file"] {
+        padding: 0.5rem;
+        background-color: #0d0d1f;
+        color: white;
+        border: 2px solid #00bfff;
+        border-radius: 5px;
+        width: 250px;
+        text-align: center;
+      }
+
+      .btn {
+        padding: 0.5rem 1rem;
+        font-weight: bold;
+        font-size: 1rem;
+        border: none;
+        border-radius: 5px;
+        margin: 0.3rem;
+        cursor: pointer;
+        text-decoration: none;
+      }
+
+      .btn-upload {
+        background-color: #00bfff;
+        color: black;
+        border: 2px solid #00bfff;
+      }
+
+      .btn-upload:hover {
+        background-color: #00a7d7;
+      }
+
+      .btn-blue {
+        background-color: #00bfff;
+        color: white;
+      }
+
+      .btn-blue:hover {
+        background-color: #00a7d7;
+      }
+
+      .btn-danger {
+        background-color: #cc0000;
+        color: white;
+      }
+
+      .btn-danger:hover {
+        background-color: #a30000;
+      }
+
+      .data-table {
+        width: 100%;
+        margin-top: 2rem;
+        border-collapse: collapse;
+        color: white;
+      }
+
+      .data-table th,
+      .data-table td {
+        border: 1px solid #00bfff;
+        padding: 0.5rem;
+        text-align: center;
+      }
+
+      .data-table th {
+        background-color: #002233;
+      }
+
+      .data-table tr:nth-child(even) {
+        background-color: #111133;
+      }
+
+      .file-label {
+        margin-top: 1rem;
+        color: #ccc;
+      }
+
+      .filename-info {
+        margin-top: 1rem;
+        color: #ccc;
+      }
+
+      #particles-js {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: auto;
+        height: 1000px;
+        z-index: 0;
+        pointer-events: none; /* agar klik tetap bekerja di tombol/header */
+      }
+
+      .navbar,
+      .container {
+        position: relative;
+        z-index: 1;
+        background: transparent; /* pastikan tidak menimpa partikel */
+      }
+    </style>
+  </head>
+  <body>
+    <div id="particles-js"></div>
+
+    <div class="navbar">
+      <div class="logo">🔍 DetectNet</div>
+      <nav>
+        <a href="{{ url_for('index') }}" class="{% if request.endpoint == 'index' %}active{% endif %}">Beranda</a>
+        <a href="{{ url_for('dataset') }}" class="{% if request.endpoint == 'dataset' %}active{% endif %}">Dataset CSV</a>
+        <a href="{{ url_for('deteksi') }}" class="{% if request.endpoint == 'deteksi' %}active{% endif %}">Mulai Deteksi</a>
+        <a href="{{ url_for('tentang') }}" class="{% if request.endpoint == 'tentang' %}active{% endif %}">Tentang Kami</a>
+      </nav>
+    </div>
+
+    <div class="container">
+      <h1>Upload Dataset</h1>
+
+      <!-- Form Upload -->
+      <form method="post" enctype="multipart/form-data">
+        <input type="file" name="file" required />
+        <button type="submit" class="btn btn-upload">Upload</button>
+      </form>
+
+      <!-- Tombol aksi -->
+      <div>
+        {% if filename %}
+        <a href="{{ url_for('download_dataset') }}" class="btn btn-blue"
+          >Download</a
+        >
+        <a
+          href="{{ url_for('dataset', preview=filename) }}"
+          class="btn btn-blue"
+          >Lihat Tabel</a
+        >
+        <form
+          action="{{ url_for('delete_file', filename=filename) }}"
+          method="post"
+          style="display: inline"
+        >
+          <button type="submit" class="btn btn-danger">Hapus</button>
+        </form>
+        {% endif %}
+      </div>
+
+      {% if filename %}
+      <div class="filename-info">Tabel: {{ filename }}</div>
+      {% endif %}
+
+      <!-- Preview tabel -->
+      {% if table_data %}
+      <div class="table-container">{{ table_data|safe }}</div>
+      {% endif %}
+    </div>
+
+
+    <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+    <script>
+      particlesJS("particles-js", {
+        particles: {
+          number: { value: 50, density: { enable: true, value_area: 800 } },
+          color: { value: "#ffffff" },
+          shape: {
+            type: "triangle", // ganti ke "circle", "star", atau "image" kalau mau
+            stroke: { width: 0, color: "#000000" }
+          },
+          opacity: { value: 0.4 },
+          size: { value: 3, random: true },
+          line_linked: {
+            enable: true,
+            distance: 120,
+            color: "#ffffff",
+            opacity: 0.3,
+            width: 1
+          },
+          move: {
+            enable: true,
+            speed: 2,
+            direction: "none",
+            out_mode: "out"
+          }
+        },
+        interactivity: {
+          events: {
+            onhover: { enable: true, mode: "repulse" },
+            onclick: { enable: true, mode: "push" }
+          },
+          modes: {
+            repulse: { distance: 80 },
+            push: { particles_nb: 4 }
+          }
+        },
+        retina_detect: true
+      });
+    </script>
+
+
+  </body>
+</html>

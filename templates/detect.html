@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Deteksi - DetectNet</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+    <style>
+      body {
+        margin: 0;
+        font-family: "Segoe UI", sans-serif;
+        background-color: #0d0d1f;
+        color: #ffffff;
+      }
+
+      /* Animasi Fade In */
+      @keyframes fadeInUp {
+        from {
+          opacity: 0;
+          transform: translateY(30px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .navbar {
+        background-color: #0d0d1f;
+        display: flex;
+        justify-content: space-between;
+        padding: 1rem 2rem;
+        align-items: center;
+        border-bottom: 2px solid #00bfff;
+        flex-wrap: wrap;
+      }
+
+      .navbar .logo {
+        font-size: 1.7rem;
+        font-weight: bold;
+        color: #00bfff;
+      }
+
+      .navbar nav {
+        display: flex;
+        gap: 20px;
+        flex-wrap: wrap;
+      }
+
+      .navbar nav a {
+        text-decoration: none;
+        color: white;
+        font-weight: 500;
+        transition: color 0.3s;
+      }
+
+      .navbar nav a:hover {
+        color: #ffc107;
+      }
+
+      .navbar nav a.active {
+        border-bottom: 2px solid #00bfff;
+        padding-bottom: 4px;
+      }
+
+      .container {
+        padding: 2rem 1.5rem;
+        text-align: center;
+        animation: fadeInUp 0.8s ease-in-out;
+      }
+
+      h1 {
+        font-size: 1.5rem;
+        margin-bottom: 0.5rem;
+      }
+
+      .subtitle {
+        font-size: 0.95rem;
+        color: #aaa;
+        margin-bottom: 2rem;
+      }
+
+      .form-grid {
+        display: flex;
+        justify-content: center;
+        gap: 1.5rem;
+        flex-wrap: wrap;
+        max-width: 900px;
+        margin: 0 auto 1rem auto;
+      }
+
+      .form-column {
+        background-color: #111a2b;
+        padding: 1.5rem;
+        border: 1px solid #00bfff;
+        border-radius: 8px;
+        min-width: 300px;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 0.7rem;
+        box-shadow: 0 4px 12px rgba(0, 191, 255, 0.2);
+      }
+
+      .form-column label {
+        font-weight: 500;
+        color: #ddd;
+        text-align: left;
+        font-size: 13px;
+        margin-bottom: 0.2rem;
+      }
+
+      .form-column input {
+        width: 100%;
+        padding: 8px 12px;
+        border-radius: 6px;
+        border: 1px solid #00bfff;
+        background-color: #1b253a;
+        color: white;
+        font-size: 13px;
+        box-sizing: border-box;
+        transition: all 0.3s ease;
+      }
+
+      .form-column input:hover {
+        border-color: #ffc107;
+        background-color: #22304a;
+      }
+
+      .btn-submit {
+        padding: 0.6rem 1.5rem;
+        font-weight: bold;
+        background-color: #00bfff;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 16px;
+        color: #fff;
+        margin-top: 1.2rem;
+        transition: background-color 0.3s ease;
+      }
+
+      .btn-submit:hover {
+        background-color: #00a7d7;
+      }
+
+      .output-section {
+        margin-top: 2rem;
+        text-align: center;
+      }
+
+      .output-box {
+        margin: 0.5rem auto;
+        background: linear-gradient(135deg, #00bfff, #00a7d7);
+        color: #000;
+        padding: 1.2rem;
+        border-radius: 8px;
+        width: 60%;
+        min-height: 120px;
+        font-size: 24px;
+        line-height: 1.5;
+        box-shadow: 0 4px 12px rgba(0, 191, 255, 0.25);
+        transition: all 0.4s ease;
+      }
+
+      @media (max-width: 768px) {
+        .form-grid {
+          flex-direction: column;
+          align-items: center;
+        }
+
+        .output-box {
+          width: 90%;
+        }
+      }
+
+      #rocket-animation {
+        width: 120px;
+        height: 120px;
+        margin: 2rem auto;
+        display: none;
+      }
+
+      img#rocket {
+        width: 120px;
+        position: absolute;
+        left: 20px;
+        bottom: 0;
+        transition: transform 2s ease-in-out, opacity 0.3s ease;
+        opacity: 0;
+        z-index: 10;
+      }
+
+      img#rocket.show {
+        opacity: 1;
+      }
+
+      .fly {
+        animation: rocketFly 2.5s forwards;
+      }
+
+      @keyframes rocketFly {
+        0% {
+          transform: translateY(0) scale(1);
+        }
+        100% {
+          transform: translateY(-700px) scale(0.6);
+        }
+      }
+
+      #particles-js {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: auto;
+        height: 1000px;
+        z-index: 0;
+        pointer-events: none; /* agar klik tetap bekerja di tombol/header */
+      }
+
+      .navbar,
+      .container {
+        position: relative;
+        z-index: 1;
+        background: transparent; /* pastikan tidak menimpa partikel */
+      }
+    </style>
+  </head>
+  <body>
+    <div id="particles-js"></div>
+
+    <div class="navbar">
+      <div class="logo">🔍 DetectNet</div>
+      <nav>
+        <a href="{{ url_for('index') }}" class="{% if request.endpoint == 'index' %}active{% endif %}">Beranda</a>
+        <a href="{{ url_for('dataset') }}" class="{% if request.endpoint == 'dataset' %}active{% endif %}">Dataset CSV</a>
+        <a href="{{ url_for('deteksi') }}" class="{% if request.endpoint == 'deteksi' %}active{% endif %}">Mulai Deteksi</a>
+        <a href="{{ url_for('tentang') }}" class="{% if request.endpoint == 'tentang' %}active{% endif %}">Tentang Kami</a>
+      </nav>
+    </div>
+
+    <div class="container">
+      <h1>🧠 Input Data Deteksi</h1>
+      <p class="subtitle">
+        Masukkan informasi koneksi untuk mendeteksi anomali jaringan menggunakan Machine Learning.
+      </p>
+      <form action="{{ url_for('deteksi') }}" method="POST">
+        <div class="form-grid">
+          <div class="form-column">
+            <label for="timestamp">Timestamp</label>
+            <input type="text" name="timestamp" id="timestamp" required />
+
+            <label for="src_ip">Source IP</label>
+            <input type="text" name="src_ip" id="src_ip" required />
+
+            <label for="dst_ip">Destination IP</label>
+            <input type="text" name="dst_ip" id="dst_ip" required />
+
+            <label for="src_port">Source Port</label>
+            <input type="number" name="src_port" id="src_port" required />
+
+            <label for="dst_port">Destination Port</label>
+            <input type="number" name="dst_port" id="dst_port" required />
+          </div>
+          <div class="form-column">
+            <label for="protocol">Protocol</label>
+            <input type="text" name="protocol" id="protocol" required />
+
+            <label for="service">Service</label>
+            <input type="text" name="service" id="service" required />
+
+            <label for="packet_count">Packet Count</label>
+            <input type="number" name="packet_count" id="packet_count" required />
+
+            <label for="byte_count">Byte Count</label>
+            <input type="number" name="byte_count" id="byte_count" required />
+
+            <label for="duration">Duration (detik)</label>
+            <input type="number" name="duration" id="duration" step="any" required />
+          </div>
+        </div>
+        <button type="submit" class="btn-submit" id="launchBtn">Mulai Deteksi</button>
+      </form>
+
+      <img id="rocket" src="{{ url_for('static', filename='img/rocket-start-up-launcher.png') }}" alt="Rocket Animation" />
+
+      <div class="output-section">
+        <h2 style="font-size: 1.2rem">Hasil yang didapatkan:</h2>
+        <div class="output-box">
+          {% if result %} {{ result }} {% else %} Belum ada hasil. {% endif %}
+        </div>
+      </div>
+    </div>
+
+
+    <script>
+      const rocket = document.getElementById('rocket');
+      const button = document.getElementById('launchBtn');
+      const form = document.querySelector('form');
+
+      function showRocketAndSubmit() {
+        // Tampilkan roket dan animasi
+        rocket.style.opacity = '1';
+        rocket.classList.remove('fly');
+        void rocket.offsetWidth; // Trigger reflow untuk restart animasi
+        rocket.classList.add('fly');
+
+        // Tunggu 2.5 detik sebelum submit form
+        setTimeout(() => {
+          form.submit();
+        }, 2500);
+      }
+
+      // Intersepsi tombol submit
+      button.addEventListener('click', (e) => {
+        e.preventDefault(); // Cegah submit langsung
+        showRocketAndSubmit();
+      });
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+    <script>
+      particlesJS("particles-js", {
+        particles: {
+          number: { value: 50, density: { enable: true, value_area: 800 } },
+          color: { value: "#ffffff" },
+          shape: {
+            type: "triangle", // ganti ke "circle", "star", atau "image" kalau mau
+            stroke: { width: 0, color: "#000000" }
+          },
+          opacity: { value: 0.4 },
+          size: { value: 3, random: true },
+          line_linked: {
+            enable: true,
+            distance: 120,
+            color: "#ffffff",
+            opacity: 0.3,
+            width: 1
+          },
+          move: {
+            enable: true,
+            speed: 2,
+            direction: "none",
+            out_mode: "out"
+          }
+        },
+        interactivity: {
+          events: {
+            onhover: { enable: true, mode: "repulse" },
+            onclick: { enable: true, mode: "push" }
+          },
+          modes: {
+            repulse: { distance: 80 },
+            push: { particles_nb: 4 }
+          }
+        },
+        retina_detect: true
+      });
+    </script>
+    
+
+  </body>
+</html>

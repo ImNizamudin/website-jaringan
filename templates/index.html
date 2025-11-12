@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DetectNet | Network Anomaly Detection</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+    
+    <style>
+      /* Animasi Fade In */
+      @keyframes fadeInUp {
+        0% {
+          transform: translateY(30px);
+        }
+        to {
+          transform: translateY(0);
+        }
+      }
+
+      html, body {
+        height: 100%;
+        margin: 0;
+        padding: 0;
+        overflow-x: hidden;
+        position: relative;
+        animation: fadeInUp 0.8s ease-in-out;
+      }
+
+      #particles-js {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: auto;
+        height: 1750px;
+        z-index: 0;
+        pointer-events: none; /* agar klik tetap bekerja di tombol/header */
+      }
+
+      .navbar,
+      .main-hero,
+      .hero-slider,
+      .why-section {
+        position: relative;
+        z-index: 1;
+        background: transparent; /* pastikan tidak menimpa partikel */
+      }
+
+      @keyframes appear {
+        from {
+          opacity: 0;
+          transform: translateX(-100px);
+        }
+        to {
+          opacity: 1;
+          transform: translateX(0);
+        }
+      }
+
+      .navbar,
+      .main-hero,
+      .hero-slider,
+      .why-section {
+        animation: appear linear;
+        animation-timeline: view();
+        animation-range: entry 0% cover 40%;
+      }
+    </style>
+
+  </head>
+  <body>
+    <div id="particles-js"></div>
+    
+    <header class="navbar">
+      <div class="logo">🔍 DetectNet</div>
+      <nav>
+        <a href="{{ url_for('index') }}" class="{% if request.endpoint == 'index' %}active{% endif %}">Beranda</a>
+        <a href="{{ url_for('dataset') }}" class="{% if request.endpoint == 'dataset' %}active{% endif %}">Dataset CSV</a>
+        <a href="{{ url_for('deteksi') }}" class="{% if request.endpoint == 'deteksi' %}active{% endif %}">Mulai Deteksi</a>
+        <a href="{{ url_for('tentang') }}" class="{% if request.endpoint == 'tentang' %}active{% endif %}">Tentang Kami</a>
+      </nav>
+    </header>
+
+    <section class="main-hero">
+      <div class="hero-left">
+        <h1>
+          Penyedia Layanan Monitoring Jaringan<br />
+          Politeknik Elektronika Negeri Surabaya
+        </h1>
+        <p>
+          Memenuhi kebutuhan aplikasi monitoring jaringan, web/API, dan server
+          dalam 1 aplikasi.
+        </p>
+        <div class="hero-buttons">
+          <a href="{{ url_for('deteksi') }}" class="btn-primary"
+            >Coba Sekarang</a
+          >
+          <a href="#" class="btn-secondary">▶ Tonton Video</a>
+        </div>
+      </div>
+      <div class="hero-right">
+        <img
+          src="{{ url_for('static', filename='img/Group 10.png') }}"
+          alt="Ilustrasi Jaringan"
+        />
+      </div>
+    </section>
+
+    <section class="hero-slider">
+      <button class="arrow left" onclick="prevSlide()">&#9664;</button>
+      <div class="slider-container" id="slider">
+        <div class="slide active">
+          <div class="wrap">
+            <div class="icon-container">
+              <img src="{{ url_for('static', filename='img/3dicons-crown-front-gradient.png') }}" alt="Icon Anomali" width="150" />
+            </div>
+            <h1>Sistem Deteksi Anomali Jaringan</h1>
+            <p>
+              Website ini digunakan untuk mendeteksi aktivitas mencurigakan pada
+              jaringan secara otomatis menggunakan teknologi Machine Learning.
+            </p>
+          </div>
+        </div>
+        <div class="slide">        
+          <div class="wrap">
+            <div class="icon-container">
+              <img src="{{ url_for('static', filename='img/3dicons-tick-front-gradient.png') }}" alt="Icon Anomali" width="150" />
+            </div>
+            <h1>Fitur Utama</h1>
+            <ul>
+              <li>Deteksi otomatis anomali</li>
+              <li>Analisis data real-time</li>
+              <li>Visualisasi grafik interaktif</li>
+            </ul>
+          </div>
+        </div>
+        <div class="slide">
+          <div class="wrap">
+            <div class="icon-container">
+              <img src="{{ url_for('static', filename='img/3dicons-shield-front-gradient.png') }}" alt="Icon Anomali" width="150" />
+            </div>
+            <h1>Tujuan dan Manfaat</h1>
+            <p>
+              Membantu administrator jaringan dalam mendeteksi aktivitas abnormal
+              dan meningkatkan keamanan sistem jaringan.
+            </p>
+          </div>
+        </div>
+        <div class="slide">
+          <div class="wrap">
+            <div class="icon-container">
+              <img src="{{ url_for('static', filename='img/3dicons-setting-front-gradient.png') }}" alt="Icon Anomali" width="150" />
+            </div>
+            <h1>Cara Penggunaan</h1>
+            <ol>
+              <li>Upload dataset CSV</li>
+              <li>Jalankan proses deteksi</li>
+              <li>Lihat hasil dan visualisasi</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+      <button class="arrow right" onclick="nextSlide()">&#9654;</button>
+    </section>
+
+    <section class="why-section">
+      <h2>Kenapa Harus DetectNet?</h2>
+      <p class="why-desc">
+        DetectNet adalah penyedia aplikasi monitoring jaringan, web/API dan
+        server dalam 1 aplikasi yang mempermudah perusahaan Anda.
+      </p>
+
+      <div class="card-container">
+        <div class="card">
+          <img src="{{ url_for('static', filename='img/3dicons-medal-front-premium.png') }}" alt="Icon Anomali"/>
+          <h3>Teknologi Machine Learning Canggih</h3>
+          <p>
+          DetectNet memanfaatkan algoritma Machine Learning terkini untuk mendeteksi pola anomali secara otomatis dan akurat, membantu Anda mengambil keputusan lebih cepat.
+          </p>
+        </div>
+        <div class="card">
+          <img src="{{ url_for('static', filename='img/3dicons-computer-front-premium.png') }}" alt="Icon Anomali"/>
+          <h3>Monitoring All-in-One</h3>
+          <p>
+          Pantau server, jaringan, dan API Anda dalam satu dashboard terintegrasi. Hemat waktu dan tenaga dengan solusi lengkap dari DetectNet.
+          </p>
+        </div>
+        <div class="card">
+          <img src="{{ url_for('static', filename='img/3dicons-file-text-front-premium.png') }}" alt="Icon Anomali"/>
+          <h3>Dukungan Bahasa Indonesia</h3>
+          <p>
+          DetectNet dikembangkan khusus untuk pengguna Indonesia dengan antarmuka dan dokumentasi dalam Bahasa Indonesia. Tak perlu bingung memahami istilah teknis!
+          </p>
+          </div>
+      </div>
+    </section>
+
+    <div class="wave-bg">
+      <svg viewBox="0 0 1440 320" preserveAspectRatio="none">
+        <path
+          fill="#00BFFF"
+          fill-opacity="1"
+          d="M0,192L80,181.3C160,171,320,149,480,154.7C640,160,800,192,960,181.3C1120,171,1280,117,1360,90.7L1440,64V320H0Z"
+        ></path>
+      </svg>
+    </div>
+
+    
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+    <script>
+      particlesJS("particles-js", {
+        particles: {
+          number: { value: 50, density: { enable: true, value_area: 800 } },
+          color: { value: "#ffffff" },
+          shape: {
+            type: "triangle", // ganti ke "circle", "star", atau "image" kalau mau
+            stroke: { width: 0, color: "#000000" }
+          },
+          opacity: { value: 0.4 },
+          size: { value: 3, random: true },
+          line_linked: {
+            enable: true,
+            distance: 120,
+            color: "#ffffff",
+            opacity: 0.3,
+            width: 1
+          },
+          move: {
+            enable: true,
+            speed: 2,
+            direction: "none",
+            out_mode: "out"
+          }
+        },
+        interactivity: {
+          events: {
+            onhover: { enable: true, mode: "repulse" },
+            onclick: { enable: true, mode: "push" }
+          },
+          modes: {
+            repulse: { distance: 80 },
+            push: { particles_nb: 4 }
+          }
+        },
+        retina_detect: true
+      });
+    </script>
+
+
+  </body>
+</html>
